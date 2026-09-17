@@ -1,0 +1,94 @@
+# 🔐 Device Code Phishing Investigation — Simulated Entra Sign-in Logs
+
+> ⚠️ **LAB / SIMULATION ONLY**
+> These logs are fictional and were generated for Blue Team / SOC investigation practice. They do not represent real Microsoft Entra ID tenant data.
+
+## 📋 Simulated Entra Sign-in Logs
+
+| # | Timestamp        | User                                            | App                 | IP           | Location      | Result  | MFA       | Device              |
+| - | ---------------- | ----------------------------------------------- | ------------------- | ------------ | ------------- | ------- | --------- | ------------------- |
+| 1 | 2026-09-17 09:12 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Teams     | 10.10.20.15  | Pune, IN      | Success | Satisfied | Windows 11 / Edge   |
+| 2 | 2026-09-17 10:04 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft 365       | 10.10.20.15  | Pune, IN      | Success | Satisfied | Windows 11 / Edge   |
+| 3 | 2026-09-17 11:47 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Azure CLI | 185.91.44.21 | Amsterdam, NL | Success | Satisfied | Unknown             |
+| 4 | 2026-09-17 11:49 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Graph     | 185.91.44.21 | Amsterdam, NL | Success | Satisfied | Unknown             |
+| 5 | 2026-09-17 12:15 | [rahul@lab.example](mailto:rahul@lab.example)   | Microsoft Teams     | 10.10.20.22  | Pune, IN      | Success | Satisfied | Windows 11 / Chrome |
+| 6 | 2026-09-17 13:02 | [rahul@lab.example](mailto:rahul@lab.example)   | SharePoint Online   | 10.10.20.22  | Pune, IN      | Success | Satisfied | Windows 11 / Chrome |
+| 7 | 2026-09-17 14:36 | [sara@lab.example](mailto:sara@lab.example)     | Microsoft 365       | 10.10.20.31  | Pune, IN      | Failure | Required  | Windows 11 / Edge   |
+| 8 | 2026-09-17 14:39 | [sara@lab.example](mailto:sara@lab.example)     | Microsoft 365       | 10.10.20.31  | Pune, IN      | Success | Satisfied | Windows 11 / Edge   |
+
+## 🔎 Additional Simulated Telemetry
+
+| Time  | User                                            | Application         | Client / Flow              | Device  | IP           |
+| ----- | ----------------------------------------------- | ------------------- | -------------------------- | ------- | ------------ |
+| 11:47 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Azure CLI | Device Code Authentication | Unknown | 185.91.44.21 |
+| 11:49 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Graph     | CLI/API client             | Unknown | 185.91.44.21 |
+
+## 🕒 Investigation Timeline
+
+| Time  | Activity                                                              |
+| ----- | --------------------------------------------------------------------- |
+| 11:42 | Ananya successfully signs in from Pune using Windows 11 / Edge        |
+| 11:47 | Successful Azure CLI sign-in from Amsterdam using an unknown device   |
+| 11:48 | Authentication token issued after successful device-code flow         |
+| 11:49 | Microsoft Graph activity from the same IP                             |
+| 11:51 | Graph requests access to the user's Microsoft 365 profile information |
+| 11:53 | No further activity from the Amsterdam IP                             |
+| 12:10 | Ananya signs in again from her usual Pune device                      |
+
+## 🎯 Investigation Methodology
+
+The investigation followed:
+
+**WHO → HOW → WHERE → WHAT → DEVICE → BEFORE → AFTER → WHY**
+
+### WHO
+
+The account involved in the investigated activity was:
+
+`ananya@lab.example`
+
+### HOW
+
+The Azure CLI event used a simulated **Device Code Authentication** flow.
+
+### WHERE
+
+The account was previously observed from Pune, India and subsequently authenticated from:
+
+`185.91.44.21 — Amsterdam, NL`
+
+### WHAT
+
+The application involved was:
+
+`Microsoft Azure CLI`
+
+A Microsoft Graph activity occurred two minutes later from the same IP.
+
+### DEVICE
+
+The Amsterdam authentication was associated with an **Unknown device**, unlike the earlier Windows 11 / Edge activity.
+
+### BEFORE
+
+The account had successful activity from its usual Pune IP and Windows 11 / Edge environment.
+
+### AFTER
+
+Two minutes later, Microsoft Graph activity occurred from the same Amsterdam IP and unknown device.
+
+### WHY
+
+The combination of a simulated device-code authentication, unfamiliar geographic location, unknown device, and subsequent Graph activity makes the event **investigation-worthy** and requires additional validation rather than relying on a single anomaly.
+
+## 📝 Required Investigation Output
+
+| Timestamp        | User                                            | App                 | Was it legit? Yes/No + Why                                                                                                                                                                                                                                                                               |
+| ---------------- | ----------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-09-17 11:47 | [ananya@lab.example](mailto:ananya@lab.example) | Microsoft Azure CLI | **No — In this simulated lab, the event is treated as suspicious because the account moved from its previously observed Pune environment to an unknown device in Amsterdam and used a simulated device-code authentication flow. Microsoft Graph activity followed shortly afterward from the same IP.** |
+
+## ⚠️ Analyst Note
+
+A foreign IP address, unknown device, or unusual application **alone does not prove compromise**. The investigation relies on the correlation of multiple signals and the surrounding timeline.
+
+This exercise demonstrates how a SOC analyst can investigate authentication anomalies associated with a simulated Device Code Phishing scenario.
